@@ -1,3 +1,38 @@
+# Active instructions for coding agents — M8
+
+The user explicitly authorized following the M8 handout instead of the old M7
+views-only restrictions. For M8, agents may implement rule and state changes
+in `engine/`, `model/`, and `factory/`, plus new tests and necessary launcher
+wiring. Preserve every pre-existing test and keep the views/controller using
+the same facade. Do not change `pom.xml` merely to add a library; use the JDK.
+
+- First commit `PerftTest` with all eleven published counts, before rule changes.
+- Record the real baseline counts and the missing history information before
+  implementing rules. Proceed in checkpoints: FEN/perft, castling, en passant.
+- Preserve the public five-argument Move constructor/factories and existing
+  Game/MoveGenerator entry points while adding state-aware entry points.
+- Keep game history, turn, board, castling rights, and en passant state exactly
+  restorable through undo and perft. Test captured rook rights and discovered
+  check after en passant, not only normal examples.
+- Never edit, delete, or weaken an existing test to make a count pass.
+- Use one fresh agent in an isolated comparison worktree to implement and test
+  an alternative representation of castling rights/en passant state. The
+  coordinator compares it with the retained design; do not merge it blindly.
+- Do not represent agent-written sentences as the student's decisions/review.
+  M8 requires DECISIONS.md and m8-submission.md in the student's own words.
+  Provide blank response fields and clearly attributed factual evidence only.
+- Keep M7's pending human-only work and missing final tag accurately recorded.
+  Do not create final submission tags while required student writing remains
+  unfinished. M8 has no by-hand code requirement, so implement its code fully.
+- If upstream has no m8 tag, use the supplied official handout directly,
+  recording that fact; do not invent a course release tag.
+
+---
+
+# Archived M7-only instructions
+
+The following rules apply to M7 generation runs, not to the M8 rules task.
+
 # Instructions for coding agents — M7
 
 This is the CSC 413 chess engine built with MVC. The existing M6 engine and
