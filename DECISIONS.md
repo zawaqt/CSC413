@@ -1,7 +1,8 @@
 # M8 decisions — AI-assisted English draft
 
 This draft describes the current code and its tests. It was written with AI
-assistance. Student review and rewriting are still pending before submission.
+assistance. The student confirmed review on December 2, 2026. No student-written
+revisions have been recorded yet.
 
 ## 1. Castling rights
 

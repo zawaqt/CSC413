@@ -2,8 +2,8 @@
 
 _This is an AI-assisted draft based on the code and recorded checks. It is not
 a claim that the student wrote the code or completed the review without help.
-The student still needs to check it and rewrite the explanations in their own
-words before final submission._
+The student confirmed review on December 2, 2026. No student-written revisions
+have been recorded yet; the own-words requirement remains pending._
 
 ## 1. Group
 
@@ -145,7 +145,7 @@ preference after reading both versions.
 | View-integration checkpoint | `60f8758`; 124 tests passed, no skips |
 | Agent/model | Codex / GPT-6; coordinator plus fresh state-comparison subagent |
 | Oracle | `chess` 1.11.2, independently installed under ignored `target/m8-oracle`; no project dependency or pom change |
-| English draft | AI-assisted, approximately IELTS 5.5; student review and rewriting pending |
+| English draft | AI-assisted, approximately IELTS 5.5; student confirmed review on December 2, 2026; own-word revisions not yet recorded |
 | M7 human-only step / submit-m7 | Still pending, unchanged by M8 |
 
 ### Unmodified M7 rules: baseline counts
@@ -268,6 +268,7 @@ Test method line references above are in
 ## Pending before final submission
 
 - [x] AI-assisted drafts for DECISIONS.md and sections 1–8 above.
-- [ ] Student review and own-word revisions of both documents.
-- [ ] Student review of code and factual appendix.
+- [x] Student confirmed review on December 2, 2026.
+- [ ] Student own-word revisions of both documents.
+- [ ] Explicit confirmation of code and factual appendix review (not specified in the review message).
 - [ ] Final tests and submit-m8 tag after the required writing is complete.
