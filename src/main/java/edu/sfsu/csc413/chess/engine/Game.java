@@ -25,7 +25,11 @@ public class Game {
 
     private final Board board;
 
-    private final List<Move> history = new ArrayList<>();
+    private record PlayedMove(Move move, PositionState previousState) { }
+
+    private final List<PlayedMove> history = new ArrayList<>();
+
+    private PositionState positionState;
 
     private Color sideToMove;
 
@@ -33,15 +37,21 @@ public class Game {
      * Starts a game from the standard opening position.
      */
     public Game() {
-        this(BoardFactory.standard(), Color.WHITE);
+        this(BoardFactory.standard(), Color.WHITE, new PositionState(PositionState.ALL_RIGHTS, null));
     }
 
     /**
      * Starts a game from a given position — used by tests and FEN loading.
      */
     public Game(Board board, Color sideToMove) {
+        this(board, sideToMove, PositionState.NONE);
+    }
+
+    /** FEN loader supplies rights explicitly; arbitrary board fixtures default to none. */
+    Game(Board board, Color sideToMove, PositionState positionState) {
         this.board = board;
         this.sideToMove = sideToMove;
+        this.positionState = positionState;
     }
 
     public Board board() {
@@ -59,7 +69,12 @@ public class Game {
      * out would let any caller rewrite the game's past.
      */
     public List<Move> history() {
-        return List.copyOf(history);
+        return history.stream().map(PlayedMove::move).toList();
+    }
+
+    /** Immutable snapshot of the current castling rights and en passant target. */
+    public PositionState positionState() {
+        return positionState;
     }
 
     /**
@@ -113,8 +128,14 @@ public class Game {
         if (!legalMoves().contains(move)) {
             throw new IllegalArgumentException("Illegal move: " + move);
         }
+        playGenerated(move);
+    }
+
+    /** Engine-internal path for a move already obtained from this position's legal list. */
+    void playGenerated(Move move) {
         board.apply(move);
-        history.add(move);
+        history.add(new PlayedMove(move, positionState));
+        positionState = positionState.after(move);
         sideToMove = sideToMove.opposite();
     }
 
@@ -128,8 +149,10 @@ public class Game {
         if (history.isEmpty()) {
             return Optional.empty();
         }
-        Move move = history.remove(history.size() - 1);
+        PlayedMove played = history.remove(history.size() - 1);
+        Move move = played.move();
         board.undo(move);
+        positionState = played.previousState();
         sideToMove = sideToMove.opposite();
         return Optional.of(move);
     }
