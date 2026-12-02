@@ -49,6 +49,7 @@ public final class MoveGenerator {
         List<Move> legal = new ArrayList<>();
         List<Move> candidates = pseudoLegalMoves(board, color);
         addCastles(board, color, state, candidates);
+        addEnPassant(board, color, state, candidates);
         for (Move move : candidates) {
             board.apply(move);
             try {
@@ -95,6 +96,23 @@ public final class MoveGenerator {
                 // The normal filter checks the destination after moving both pieces.
                 moves.add(Move.castle(from, new Position(4 + 2 * step, rank), king,
                         rookFrom, crossing, rook));
+            }
+        }
+    }
+
+    private static void addEnPassant(Board board, Color color, PositionState state, List<Move> moves) {
+        Position target = state.enPassantTarget();
+        if (target == null || target.rank() != (color == Color.WHITE ? 5 : 2)
+                || !board.isEmpty(target)) return;
+        Position capturedAt = target.offsetOrNull(0, -color.pawnDirection());
+        Piece captured = board.pieceAt(capturedAt);
+        if (captured == null || captured.type() != PieceType.PAWN || captured.color() == color) return;
+        for (int fileDelta : new int[] {-1, 1}) {
+            Position from = capturedAt.offsetOrNull(fileDelta, 0);
+            if (from == null) continue;
+            Piece pawn = board.pieceAt(from);
+            if (pawn != null && pawn.type() == PieceType.PAWN && pawn.color() == color) {
+                moves.add(Move.enPassant(from, target, pawn, captured, capturedAt));
             }
         }
     }

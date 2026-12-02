@@ -19,6 +19,10 @@ package edu.sfsu.csc413.chess.model;
  * @param moved       the piece that moved
  * @param captured    the piece removed by this move, or null for a quiet move
  * @param promotesTo  the type a pawn became, or null if this is not a promotion
+ * @param capturedAt  the captured square, possibly different from to for en passant
+ * @param rookFrom    a castling rook's source, or null for other moves
+ * @param rookTo      a castling rook's destination, or null for other moves
+ * @param castlingRook the exact rook to move and restore, or null for other moves
  */
 public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo,
                    Position capturedAt, Position rookFrom, Position rookTo, Piece castlingRook) {
