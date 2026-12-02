@@ -34,13 +34,27 @@ public class Board {
                 ? createPromoted(move.promotesTo(), move.moved().color())
                 : move.moved();
         place(move.from(), null);
+        if (move.capturedAt() != null) {
+            place(move.capturedAt(), null);
+        }
         place(move.to(), destination);
+        if (move.isCastle()) {
+            place(move.rookFrom(), null);
+            place(move.rookTo(), move.castlingRook());
+        }
     }
 
     /** Restore both the original mover and the captured piece, if any. */
     public void undo(Move move) {
+        place(move.to(), null);
         place(move.from(), move.moved());
-        place(move.to(), move.captured());
+        if (move.capturedAt() != null) {
+            place(move.capturedAt(), move.captured());
+        }
+        if (move.isCastle()) {
+            place(move.rookTo(), null);
+            place(move.rookFrom(), move.castlingRook());
+        }
     }
 
     /* Keep model independent of factory. This duplicates the four promotion

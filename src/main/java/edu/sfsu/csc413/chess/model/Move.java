@@ -20,7 +20,32 @@ package edu.sfsu.csc413.chess.model;
  * @param captured    the piece removed by this move, or null for a quiet move
  * @param promotesTo  the type a pawn became, or null if this is not a promotion
  */
-public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo) {
+public record Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo,
+                   Position capturedAt, Position rookFrom, Position rookTo, Piece castlingRook) {
+
+    /** Retains the original constructor for ordinary moves and existing callers. */
+    public Move(Position from, Position to, Piece moved, Piece captured, PieceType promotesTo) {
+        this(from, to, moved, captured, promotesTo, captured == null ? null : to, null, null, null);
+    }
+
+    /** One king move with an explicit second piece movement for board apply/undo. */
+    public static Move castle(Position from, Position to, Piece king,
+                              Position rookFrom, Position rookTo, Piece rook) {
+        return new Move(from, to, king, null, null, null, rookFrom, rookTo, rook);
+    }
+
+    /** A pawn capture whose captured piece is not on the destination square. */
+    public static Move enPassant(Position from, Position to, Piece pawn, Piece captured, Position capturedAt) {
+        return new Move(from, to, pawn, captured, null, capturedAt, null, null, null);
+    }
+
+    public boolean isCastle() {
+        return castlingRook != null;
+    }
+
+    public boolean isEnPassant() {
+        return captured != null && !to.equals(capturedAt);
+    }
 
     /**
      * A move to an empty square.

@@ -4,6 +4,8 @@ import edu.sfsu.csc413.chess.model.Board;
 import edu.sfsu.csc413.chess.model.Color;
 import edu.sfsu.csc413.chess.model.Move;
 import edu.sfsu.csc413.chess.model.Position;
+import edu.sfsu.csc413.chess.model.Piece;
+import edu.sfsu.csc413.chess.model.PieceType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -39,8 +41,15 @@ public final class MoveGenerator {
      * safe afterward. Every trial restores the caller's board before continuing.
      */
     public static List<Move> legalMoves(Board board, Color color) {
+        return legalMoves(board, color, PositionState.NONE);
+    }
+
+    /** Includes history-dependent moves while preserving the legacy board-only API. */
+    public static List<Move> legalMoves(Board board, Color color, PositionState state) {
         List<Move> legal = new ArrayList<>();
-        for (Move move : pseudoLegalMoves(board, color)) {
+        List<Move> candidates = pseudoLegalMoves(board, color);
+        addCastles(board, color, state, candidates);
+        for (Move move : candidates) {
             board.apply(move);
             try {
                 if (!isInCheck(board, color)) {
@@ -53,10 +62,51 @@ public final class MoveGenerator {
         return legal;
     }
 
+    private static void addCastles(Board board, Color color, PositionState state, List<Move> moves) {
+        int rank = color == Color.WHITE ? 0 : 7;
+        Position from = new Position(4, rank);
+        Piece king = board.pieceAt(from);
+        if (king == null || king.type() != PieceType.KING || king.color() != color
+                || isInCheck(board, color)) return;
+        for (boolean kingSide : new boolean[] {true, false}) {
+            if (!state.mayCastle(color, kingSide)) continue;
+            Position rookFrom = new Position(kingSide ? 7 : 0, rank);
+            Piece rook = board.pieceAt(rookFrom);
+            if (rook == null || rook.type() != PieceType.ROOK || rook.color() != color) continue;
+            boolean clear = true;
+            int step = kingSide ? 1 : -1;
+            for (int file = 4 + step; file != rookFrom.file(); file += step) {
+                if (!board.isEmpty(new Position(file, rank))) {
+                    clear = false;
+                    break;
+                }
+            }
+            if (!clear) continue;
+            Position crossing = new Position(4 + step, rank);
+            Move transit = Move.quiet(from, crossing, king);
+            boolean safe;
+            board.apply(transit);
+            try {
+                safe = !isInCheck(board, color);
+            } finally {
+                board.undo(transit);
+            }
+            if (safe) {
+                // The normal filter checks the destination after moving both pieces.
+                moves.add(Move.castle(from, new Position(4 + 2 * step, rank), king,
+                        rookFrom, crossing, rook));
+            }
+        }
+    }
+
     /** Describe check and whether the side to move has any legal reply. */
     public static GameStatus status(Board board, Color sideToMove) {
+        return status(board, sideToMove, PositionState.NONE);
+    }
+
+    public static GameStatus status(Board board, Color sideToMove, PositionState state) {
         boolean inCheck = isInCheck(board, sideToMove);
-        if (legalMoves(board, sideToMove).isEmpty()) {
+        if (legalMoves(board, sideToMove, state).isEmpty()) {
             return inCheck ? GameStatus.CHECKMATE : GameStatus.STALEMATE;
         }
         return inCheck ? GameStatus.CHECK : GameStatus.IN_PROGRESS;

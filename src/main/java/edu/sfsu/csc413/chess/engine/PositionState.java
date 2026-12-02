@@ -39,7 +39,7 @@ public record PositionState(int castlingRights, Position enPassantTarget) {
             rights = withoutRookRight(rights, mover, move.from());
         }
         if (move.captured() != null && move.captured().type() == PieceType.ROOK) {
-            rights = withoutRookRight(rights, move.captured().color(), move.to());
+            rights = withoutRookRight(rights, move.captured().color(), move.capturedAt());
         }
         Position target = move.moved().type() == PieceType.PAWN
                 && Math.abs(move.to().rank() - move.from().rank()) == 2

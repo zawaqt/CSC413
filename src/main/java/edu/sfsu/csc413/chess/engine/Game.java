@@ -86,12 +86,12 @@ public class Game {
      * or its callers.
      */
     public List<Move> legalMoves() {
-        return MoveGenerator.legalMoves(board, sideToMove);
+        return MoveGenerator.legalMoves(board, sideToMove, positionState);
     }
 
     /** Return this game's status for the current side to move. */
     public GameStatus status() {
-        return MoveGenerator.status(board, sideToMove);
+        return MoveGenerator.status(board, sideToMove, positionState);
     }
 
     /** True when the current status is checkmate or stalemate. */
