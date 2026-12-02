@@ -1,46 +1,129 @@
-# M8 submission — student writing pending
+# M8 submission — AI-assisted English draft
 
-_Response fields below require the student's own words under the M8 handout.
-The factual appendix is agent-generated verification data, not answers written
-on the student's behalf. No final submit-m8 tag while these fields remain empty._
+_This is an AI-assisted draft based on the code and recorded checks. It is not
+a claim that the student wrote the code or completed the review without help.
+The student still needs to check it and rewrite the explanations in their own
+words before final submission._
 
 ## 1. Group
 
-_Student response: actual names/usernames, or alone._
+Alone, based on the project information provided. No groupmates were named,
+and no other student's code was used in the recorded work.
 
 ## 2. Tools
 
-_Student response: tools/model used, with accurate attribution._
+The coding tool was OpenAI Codex with GPT-6. Codex helped inspect the old
+engine, generate the code and tests, compare two state designs, and run the
+checks. Maven and JUnit ran the Java tests. The Python package `chess` version
+1.11.2 was used as an independent source of legal moves when a count was wrong.
+Computer Use was used to check the real Swing window. These implementation
+and verification steps were carried out by the coding agent.
 
 ## 3. The gap
 
-_Student response: what was missing before the changes; predicted and actual
-classes affected; anything missed. Baseline facts: DECISIONS.md appendix._
+Before M8, the board remembered the current piece positions. `Game` also
+kept the side to move and a list of earlier moves. However, there was no
+current record of castling rights or an en passant target loaded from FEN.
+`MoveGenerator.legalMoves` received only a board and a color, so it could not
+answer questions about this missing history.
+
+The first code check also found two assumptions in `Board.apply` and
+`Board.undo`: one move changed one piece, and a captured piece was on the
+destination square. Castling and en passant break these assumptions.
+
+The changes affected `Game`, `MoveGenerator`, `Move`, and `Board`, as the
+initial check suggested. New classes were `PositionState`, `Fen`, and `Perft`.
+The existing views and `GameController` did not need changes. One detail that
+also needed care was restoring the exact old rights and target after undo,
+especially when a position had been loaded from FEN.
 
 ## 4. Requests
 
-_Student response: quote the actual requests and describe what came back.
-Known literal requests and the comparison dispatch appear below._
+The request was to follow the M8 handout. The work was divided into smaller
+steps, with tests after each step:
+
+1. Add the eleven published perft tests and record the old engine's counts.
+2. Add FEN loading, current history state, and the perft entry point.
+3. Add castling, then en passant, while keeping the earlier tests unchanged.
+4. Check special-move undo and both views, then compare another state design.
+
+This list describes the actual work stages. It is a summary, not a claim that
+four separate prompts with these words were sent. The original handout link
+and the exact request for the comparison run are recorded in the appendix.
+
+The results were working `Fen.load` and `Perft.count` methods, a state record,
+special-move data in `Move`, and new tests. The separate comparison run
+returned a state class with four boolean rights and an optional target square.
 
 ## 5. The first red
 
-_Student response using the recorded first-run measurements below._
+The first new test did not compile because `Fen` and `Perft` did not exist
+yet. It was committed before any rule changes, in commit `a86c92f`.
+
+A separate check of the old rules gave the correct start-position counts:
+20, 400, 8,902, and 197,281. Kiwipete gave 46, 1,865, and 86,585, instead of
+48, 2,039, and 97,862. Position 3 was correct at depths 1 and 2, but gave
+2,810 and 43,087 at depths 3 and 4, instead of 2,812 and 43,238.
+
+After the FEN and perft entry points were added, the same five count cases
+failed in JUnit. The earlier 88 tests still passed. This showed that the new
+tests could find the missing rules without breaking the old behavior.
 
 ## 6. A bug perft found
 
-_Student response: depth, differing first move, expected/actual, divided
-position, cause, and fix. Distinguish an intentionally incomplete checkpoint
-from an unexpected bug; do not invent a failure or a personal observation._
+After castling was added, Kiwipete depth 1 was correct at 48. At depth 2,
+the result was 2,038 instead of 2,039. Dividing the count by the first move
+showed that `a2a4` had 43 replies, while the independent checker had 44.
+
+The position after that move was:
+
+```text
+r3k2r/p1ppqpb1/bn2pnp1/3PN3/Pp2P3/2N2Q1p/1PPBBPPP/R3K2R b KQkq a3 0 1
+```
+
+The missing reply was `b4a3`. Black could capture en passant after White's
+two-square pawn move. At this checkpoint, en passant had not been added yet,
+so this was a missing feature in an unfinished version.
+
+The fix added en passant candidates using the saved target square. The move
+also records the captured pawn's real square. After the fix, Kiwipete depth 2
+was 2,039, and the checker found no missing or extra replies. All eleven
+published counts then passed. These results came from the agent's recorded
+checks; no extra bug was invented for this report.
 
 ## 7. Review
 
-_Student response: at least three file/line references, meaning, checks, and
-kept/changed/rejected decisions after reading the actual diff._
+The following is an AI-assisted review of the implementation. It is not a
+record of a separate student-only review. Source paths are relative to
+`src/main/java/edu/sfsu/csc413/chess/`.
+
+| Place | What it does and how it was checked | Decision |
+|---|---|---|
+| `engine/PositionState.java:31` | Removes castling rights after a king or rook move, or a home-rook capture. It also updates the en passant target. Tests cover returning pieces, captured rooks, and target expiration. | Kept. The rules are in one place, and the old state does not change. |
+| `engine/MoveGenerator.java:66` | Checks the right, rook, empty squares, and the king's safety before adding a castle. Tests cover starting in check, crossing an attack, and a blocked path. | Kept. A clear path alone is not enough for a legal castle. |
+| `engine/MoveGenerator.java:103` | Builds an en passant move from the saved target. The normal king-safety filter checks the board after both pawns leave their old squares. | Kept. The rank-exposure test catches a capture that would leave the king attacked. |
+| `engine/Game.java:148` | Restores the board and the saved state during undo. A test starts with earlier moves and an active target, then checks every field and piece object after perft. | Kept. Undo uses a saved value instead of trying to guess the old rights. |
+| `engine/Perft.java:11` | Copies the legal moves and takes each move back in a `finally` block. All eleven counts are checked twice on the same game. | Kept. Counting must not change the game given by the caller. |
 
 ## 8. Comparison
 
-_Student response: compare the retained snapshot/mask representation with the
-isolated second candidate, then give your own maintenance preference and why._
+The main version stores four castling rights in one integer mask. It stores
+the en passant square as a `Position`, or `null` when there is none. The second
+run, on `m8-state-comparison`, uses four named boolean fields and
+`Optional<Position>`. Both versions use state values that do not change, so
+an old value can be saved for undo.
+
+The boolean version makes each right easy to read. The mask version is more
+compact, but a reader must understand the flag constants and bit operations.
+The main version keeps these operations inside `PositionState`, so other
+classes can use methods such as `mayCastle`.
+
+For this implementation, keeping the mask version avoids changing the working
+integration with `Game`. The boolean version is a useful alternative for
+readability, but its comparison run only tested state changes, not a complete
+second engine. It passed 37 separate checks. No speed comparison between the
+two designs was made. The student should confirm their own maintenance
+preference after reading both versions.
 
 ---
 
@@ -62,7 +145,7 @@ isolated second candidate, then give your own maintenance preference and why._
 | View-integration checkpoint | `60f8758`; 124 tests passed, no skips |
 | Agent/model | Codex / GPT-6; coordinator plus fresh state-comparison subagent |
 | Oracle | `chess` 1.11.2, independently installed under ignored `target/m8-oracle`; no project dependency or pom change |
-| Student-authored responses | Pending |
+| English draft | AI-assisted, approximately IELTS 5.5; student review and rewriting pending |
 | M7 human-only step / submit-m7 | Still pending, unchanged by M8 |
 
 ### Unmodified M7 rules: baseline counts
@@ -126,17 +209,15 @@ separate captured square; `Board.apply` removes that square before the normal
 king-safety test. No intentionally introduced/reverted mutation was used;
 perft did fail after the first implementation checkpoint.
 
-## Literal request evidence
+## Request records
 
-User request 1:
+Original user-supplied assignment link:
 
 > https://goleador.github.io/CSC413/guide.html?d=assignments/m8-special-moves/handout
 
-User follow-up authorizing the new milestone's scope:
-
-> 按照給你的連結裡的規則處理就好
-
-Coordinator-to-comparison-agent dispatch, word for word:
+The stages in section 4 are a summary of the recorded implementation work.
+The following is the coordinator's exact request for the isolated comparison
+run, rather than a prompt attributed to the student:
 
 > Work ONLY in C:\Users\zawawa\Documents\ChatGPT\CSC413\target\m8-state-comparison on branch m8-state-comparison. Read AGENTS.md completely; its active M8 section explicitly authorizes this fresh comparison. Implement an isolated alternative history-state representation for M8, NOT a complete alternate engine: immutable AlternativePositionState using four named boolean castling-right fields and Optional<Position> for en passant, unlike coordinator's intended integer bitmask + nullable square. Offer transition operations from explicit move facts (piece type/color, source/destination, captured type/color and capture square) so you need not edit or depend on a new Move signature. King movement clears both rights; rook movement/capture at its own home corner clears relevant right; double pawn step yields skipped square; all other moves expire en passant. Preserve snapshots for undo by immutability. Add new tests or a scratch standalone verification covering all transitions and snapshot restoration, run those (baseline PerftTest references missing Fen/Perft and cannot compile at your branch; do NOT change/disable it or claim full suite passes). Do not read other worktrees or change model/controller/views/pom. Commit candidate source/tests, report commit, source line refs, real test outputs and comparison tradeoffs as facts, not student essay prose. Do not push; coordinator will. This is a comparison candidate only and will not be merged into main.
 
@@ -186,7 +267,7 @@ Test method line references above are in
 
 ## Pending before final submission
 
-- [ ] Student-authored three decision entries in DECISIONS.md.
-- [ ] Student-authored responses to sections 1–8 above.
+- [x] AI-assisted drafts for DECISIONS.md and sections 1–8 above.
+- [ ] Student review and own-word revisions of both documents.
 - [ ] Student review of code and factual appendix.
 - [ ] Final tests and submit-m8 tag after the required writing is complete.
